@@ -1,0 +1,34 @@
+# Unity generated files.
+/SignalChainLabVR/Library/
+/SignalChainLabVR/Temp/
+/SignalChainLabVR/Obj/
+/SignalChainLabVR/Logs/
+/SignalChainLabVR/UserSettings/
+/SignalChainLabVR/Builds/
+/SignalChainLabVR/MemoryCaptures/
+/SignalChainLabVR/*.csproj
+/SignalChainLabVR/*.sln
+/SignalChainLabVR/*.user
+/SignalChainLabVR/*.pidb
+/SignalChainLabVR/*.booproj
+/SignalChainLabVR/*.svd
+/SignalChainLabVR/*.pdb
+/SignalChainLabVR/*.mdb
+/SignalChainLabVR/*.opendb
+/SignalChainLabVR/*.VC.db
+
+*.lock
+!/SignalChainLabVR/Packages/packages-lock.json
+
+# OS files.
+.DS_Store
+*.log
+
+# Credentials.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json

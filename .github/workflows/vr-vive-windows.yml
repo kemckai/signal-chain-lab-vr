@@ -1,0 +1,65 @@
+name: Signal Chain Lab VR Windows
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "SignalChainLabVR/**"
+      - "scripts/**"
+      - "README.md"
+      - ".github/workflows/vr-vive-windows.yml"
+
+jobs:
+  build:
+    name: StandaloneWindows64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Unity license secrets
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || [ -n "$UNITY_SERIAL" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Unity license secrets are not set. Skipping the Windows player build."
+            echo "Add UNITY_LICENSE (or UNITY_SERIAL), UNITY_EMAIL, and UNITY_PASSWORD, then re-run this workflow."
+          fi
+
+      - name: Checkout
+        if: steps.license.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Library
+        if: steps.license.outputs.available == 'true'
+        uses: actions/cache@v4
+        with:
+          path: SignalChainLabVR/Library
+          key: Library-vr-vive-${{ hashFiles('SignalChainLabVR/Assets/**', 'SignalChainLabVR/Packages/**', 'SignalChainLabVR/ProjectSettings/**') }}
+          restore-keys: |
+            Library-vr-vive-
+
+      - name: Build Windows player
+        if: steps.license.outputs.available == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: SignalChainLabVR
+          unityVersion: 6000.3.31f1
+          targetPlatform: StandaloneWindows64
+          buildMethod: SignalChainLabVR.Editor.WindowsPlayerBuild.BuildWindows
+
+      - name: Upload build
+        if: steps.license.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignalChainLabVR-Windows
+          path: build
